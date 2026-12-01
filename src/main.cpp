@@ -107,16 +107,14 @@ const float measure_voltage() {
 
     const int pin = PCF_RANGE_PINS[range];
     pcf.write(pin, 0);
-    delay(150);
+    light_sleep(150, false);
 
     v_reading = adc.getVoltage();
-    // Serial.println(v_reading, 4);
+    pcf.write(pin, 1);
     if (v_reading > 1.7) {
       return -1.0f;
     }
     v_corr = v_reading * V_RANGE_CORR_FACTORS[range];
-
-    pcf.write(pin, 1);
 
     if (v_reading > MIN_SIGNIFICANT_VOLTAGE || v_reading * 10.0 > 3.3) {
       break;
@@ -326,7 +324,7 @@ void loop() {
 
     digitalWrite(BUZZER_PIN, LOW);
     if (cont) {
-      // tone(BUZZER_PIN, 1000, AWAKE_FRAME_TIME + 200); // using timer because noTone causes electrical noise to be audible somehow
+      tone(BUZZER_PIN, 1000, FRAME_TIME + 200); // timer because noTone causes electrical noise to be audible
       strcpy(reading_buf, "----");
     } else {
       digitalWrite(BUZZER_PIN, LOW);
